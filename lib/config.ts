@@ -2,9 +2,9 @@
  * Single place to edit the wedding details shown across the site.
  */
 export const wedding = {
-  first: "Amara",
-  second: "Zayn",
-  dateShort: "12 · 06 · 2027",
+  first: "Russel",
+  second: "Ivy",
+  dateShort: "12.12.2026",
 } as const;
 
 export const coupleLabel = `${wedding.first} & ${wedding.second}`;
