@@ -16,8 +16,10 @@ export const monogram = `${wedding.first.charAt(0)} & ${wedding.second.charAt(0)
  * the filenames must match the `src` values.
  */
 export const playlist = [
-  { title: "Track 1", src: "/music/track-1.mp3" },
-  { title: "Track 2", src: "/music/track-2.mp3" },
+  { title: "Terbuang Dalam Waktu", src: "/music/terbuang-dalam-waktu.mp3" },
+  { title: "Bersenja Gurau", src: "/music/bersenja-gurau.mp3" },
+  { title: "Saat Bahagia", src: "/music/saat-bahagia.mp3" },
+  { title: "Sisa Rasa", src: "/music/sisa-rasa.mp3" },
 ];
 
 /**
