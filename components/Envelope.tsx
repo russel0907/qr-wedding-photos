@@ -62,7 +62,7 @@ export function Envelope({ children }: { children: ReactNode }) {
   return (
     <>
       <div
-        className={`flex flex-1 flex-col transition duration-[3200ms] ${EASE} delay-[300ms] motion-reduce:transition-none ${
+        className={`flex flex-1 flex-col transition duration-[5200ms] ${EASE} delay-[500ms] motion-reduce:transition-none ${
           revealed ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
         }`}
       >
