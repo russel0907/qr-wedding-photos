@@ -288,7 +288,10 @@ export function Gallery({
     if (active === null) return;
 
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setActive(null);
+      if (event.key === "Escape") {
+        setActive(null);
+        setAlbumFilter(null);
+      }
       if (event.key === "ArrowRight") {
         setActive((index) =>
           index === null ? index : (index + 1) % Math.max(shown.length, 1),
@@ -401,24 +404,8 @@ export function Gallery({
         <div className="mb-6 h-px bg-gradient-to-r from-transparent via-burgundy/40 to-transparent" />
       )}
 
-      {albumFilter && (
-        <div className="mb-4 flex items-center justify-center gap-2">
-          <span className="text-xs text-muted">
-            Showing {albumFilter} · {shown.length} photo
-            {shown.length === 1 ? "" : "s"}
-          </span>
-          <button
-            type="button"
-            onClick={() => setAlbumFilter(null)}
-            className="rounded-full border border-gold/40 px-3 py-1 text-[11px] font-medium text-ink transition-colors hover:bg-gold hover:text-cream"
-          >
-            Show all
-          </button>
-        </div>
-      )}
-
       <div className={columns}>
-        {shown.map((image, index) => {
+        {list.map((image, index) => {
           const isLiked = liked.has(image.id);
           return (
             <div
@@ -513,7 +500,10 @@ export function Gallery({
               </span>
               <button
                 type="button"
-                onClick={() => setActive(null)}
+                onClick={() => {
+                  setActive(null);
+                  setAlbumFilter(null);
+                }}
                 className="rounded-full border border-cream/25 px-4 py-1.5 text-xs transition-colors hover:bg-cream hover:text-ink"
               >
                 Close
