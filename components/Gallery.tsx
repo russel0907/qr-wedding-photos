@@ -347,22 +347,22 @@ export function Gallery({
               </button>
 
               {/* Shadow gradient so the meta stays readable and the tile has depth. */}
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent px-2 pb-2 pt-12">
-                <p className="text-[10px] leading-none text-white/75">
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent px-2 pb-1.5 pt-12">
+                <p className="text-[11px] leading-none text-white/75">
                   {timeAgo(image.createdAt)}
                 </p>
 
-                <div className="pointer-events-auto mt-2 flex items-center gap-3 text-white">
+                <div className="pointer-events-auto mt-1 flex items-center gap-2 text-white">
                   <button
                     type="button"
                     onClick={() => toggleLike(image)}
                     aria-pressed={isLiked}
                     aria-label={isLiked ? "Unlike photo" : "Like photo"}
-                    className="flex items-center gap-1 transition-transform active:scale-90"
+                    className="-m-1 flex items-center gap-1 p-1 transition-transform active:scale-90"
                   >
-                    <HeartIcon filled={isLiked} />
+                    <HeartIcon filled={isLiked} className="h-5 w-5" />
                     {image.likes > 0 && (
-                      <span className="text-[11px] font-semibold leading-none">
+                      <span className="text-xs font-semibold leading-none">
                         {image.likes}
                       </span>
                     )}
@@ -372,18 +372,18 @@ export function Gallery({
                     href={`/api/image/${image.id}`}
                     download={image.name}
                     aria-label="Download photo"
-                    className="transition-transform active:scale-90"
+                    className="-m-1 p-1 transition-transform active:scale-90"
                   >
-                    <DownloadIcon />
+                    <DownloadIcon className="h-5 w-5" />
                   </a>
 
                   <button
                     type="button"
                     onClick={() => sharePhoto(image)}
                     aria-label="Share photo"
-                    className="ml-auto transition-transform active:scale-90"
+                    className="-m-1 ml-auto p-1 transition-transform active:scale-90"
                   >
-                    <ShareIcon />
+                    <ShareIcon className="h-5 w-5" />
                   </button>
                 </div>
               </div>
