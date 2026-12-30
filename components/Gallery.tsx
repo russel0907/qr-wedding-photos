@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import type { ReactNode } from "react";
+import { createPortal } from "react-dom";
 import type { GalleryImage } from "@/lib/drive";
 
 type Payload = {
@@ -11,6 +13,20 @@ type Payload = {
 };
 
 const REFRESH_MS = 15_000;
+
+/**
+ * Renders into <body> instead of in place.
+ *
+ * The landing page wraps its content in a div carrying `translate-y-0`, and any
+ * `translate` value creates a containing block for `position: fixed`
+ * descendants. Without this portal the lightbox would size itself to that
+ * wrapper — the whole page, hero plus every gallery row — instead of the
+ * viewport, making the preview absurdly tall.
+ */
+function Portal({ children }: { children: ReactNode }) {
+  if (typeof document === "undefined") return null;
+  return createPortal(children, document.body);
+}
 
 const DEFAULT_COLUMNS = "columns-2 gap-3 sm:columns-3 sm:gap-4 lg:columns-4";
 const DEFAULT_SKELETON = "grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4";
@@ -200,74 +216,76 @@ export function Gallery({
       </div>
 
       {current && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Photo viewer"
-          className="fixed inset-0 z-50 flex flex-col bg-ink/95 backdrop-blur-sm"
-        >
-          <div className="flex items-center justify-between px-5 py-4 text-cream">
-            <span className="text-xs tracking-[0.2em] text-cream/60">
-              {active !== null ? active + 1 : 0} / {list.length}
-            </span>
-            <button
-              type="button"
-              onClick={() => setActive(null)}
-              className="rounded-full border border-cream/25 px-4 py-1.5 text-xs transition-colors hover:bg-cream hover:text-ink"
-            >
-              Close
-            </button>
-          </div>
-
-          <div className="relative flex min-h-0 flex-1 items-center justify-center gap-2 overflow-hidden px-3 pb-2 sm:px-6">
-            <button
-              type="button"
-              aria-label="Previous photo"
-              onClick={() =>
-                setActive((index) =>
-                  index === null
-                    ? index
-                    : (index - 1 + list.length) % list.length,
-                )
-              }
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-cream/25 text-cream transition-colors hover:bg-cream hover:text-ink"
-            >
-              ‹
-            </button>
-
-            <LightboxImage
-              key={current.id}
-              src={`/api/image/${current.id}`}
-              alt={current.caption ?? "Wedding photo"}
-            />
-
-            <button
-              type="button"
-              aria-label="Next photo"
-              onClick={() =>
-                setActive((index) =>
-                  index === null ? index : (index + 1) % list.length,
-                )
-              }
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-cream/25 text-cream transition-colors hover:bg-cream hover:text-ink"
-            >
-              ›
-            </button>
-          </div>
-
-          {(current.caption || current.uploader) && (
-            <div className="px-6 pb-6 text-center text-cream">
-              {current.caption && (
-                <p className="font-serif text-lg">{current.caption}</p>
-              )}
-              {current.uploader && (
-                <p className="mt-1 text-xs uppercase tracking-[0.18em] text-cream/60">
-                  {current.uploader}
-                </p>
-              )}
+        <Portal>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Photo viewer"
+            className="fixed inset-0 z-50 flex flex-col bg-ink/95 backdrop-blur-sm"
+          >
+            <div className="flex items-center justify-between px-5 py-4 text-cream">
+              <span className="text-xs tracking-[0.2em] text-cream/60">
+                {active !== null ? active + 1 : 0} / {list.length}
+              </span>
+              <button
+                type="button"
+                onClick={() => setActive(null)}
+                className="rounded-full border border-cream/25 px-4 py-1.5 text-xs transition-colors hover:bg-cream hover:text-ink"
+              >
+                Close
+              </button>
             </div>
-          )}
-        </div>
+
+            <div className="relative flex min-h-0 flex-1 items-center justify-center gap-2 overflow-hidden px-3 pb-2 sm:px-6">
+              <button
+                type="button"
+                aria-label="Previous photo"
+                onClick={() =>
+                  setActive((index) =>
+                    index === null
+                      ? index
+                      : (index - 1 + list.length) % list.length,
+                  )
+                }
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-cream/25 text-cream transition-colors hover:bg-cream hover:text-ink"
+              >
+                ‹
+              </button>
+
+              <LightboxImage
+                key={current.id}
+                src={`/api/image/${current.id}`}
+                alt={current.caption ?? "Wedding photo"}
+              />
+
+              <button
+                type="button"
+                aria-label="Next photo"
+                onClick={() =>
+                  setActive((index) =>
+                    index === null ? index : (index + 1) % list.length,
+                  )
+                }
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-cream/25 text-cream transition-colors hover:bg-cream hover:text-ink"
+              >
+                ›
+              </button>
+            </div>
+
+            {(current.caption || current.uploader) && (
+              <div className="px-6 pb-6 text-center text-cream">
+                {current.caption && (
+                  <p className="font-serif text-lg">{current.caption}</p>
+                )}
+                {current.uploader && (
+                  <p className="mt-1 text-xs uppercase tracking-[0.18em] text-cream/60">
+                    {current.uploader}
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+        </Portal>
       )}
     </>
   );
