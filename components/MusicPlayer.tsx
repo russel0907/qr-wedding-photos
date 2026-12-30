@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Portal } from "@/components/Portal";
 import { playlist } from "@/lib/config";
 
 const ICON = "h-4 w-4";
@@ -85,7 +84,7 @@ export function MusicPlayer() {
   }
 
   return (
-    <Portal>
+    <>
       <audio
         ref={audioRef}
         src={track?.src}
@@ -188,6 +187,6 @@ export function MusicPlayer() {
           </div>
         )}
       </div>
-    </Portal>
+    </>
   );
 }
