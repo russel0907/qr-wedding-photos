@@ -61,14 +61,14 @@ export function Hero() {
   return (
     <section className="relative isolate flex min-h-[68vh] w-full flex-col justify-end overflow-hidden">
       {cover ? (
-        <>
+        <div data-reveal="0" className="absolute inset-0 -z-20">
           {previous && (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               key={previous.id}
               src={`/api/thumb/${previous.id}`}
               alt=""
-              className="absolute inset-0 -z-20 h-full w-full object-cover"
+              className="absolute inset-0 h-full w-full object-cover"
             />
           )}
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -76,15 +76,21 @@ export function Hero() {
             key={cover.id}
             src={`/api/thumb/${cover.id}`}
             alt=""
-            className={`absolute inset-0 -z-20 h-full w-full object-cover ${SLIDE_FADE}`}
+            className={`absolute inset-0 h-full w-full object-cover ${SLIDE_FADE}`}
           />
-        </>
+        </div>
       ) : (
-        <div className="absolute inset-0 -z-20 bg-gradient-to-br from-[#4b3f33] via-[#6d5c47] to-[#2a2521]" />
+        <div
+          data-reveal="0"
+          className="absolute inset-0 -z-20 bg-gradient-to-br from-[#4b3f33] via-[#6d5c47] to-[#2a2521]"
+        />
       )}
 
       {/* Legibility scrim. */}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/80 via-black/35 to-black/5" />
+      <div
+        data-reveal="0"
+        className="absolute inset-0 -z-10 bg-gradient-to-t from-black/80 via-black/35 to-black/5"
+      />
 
       <div className="w-full px-6 pb-8 pt-24 text-left">
         <h1
