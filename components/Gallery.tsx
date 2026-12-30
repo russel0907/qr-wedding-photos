@@ -377,7 +377,7 @@ export function Gallery({
       )}
 
       {albums.length > 0 && (
-        <div className="relative -mx-1 mb-5">
+        <div className="relative -mx-1 mb-2">
           <div
             ref={albumRowRef}
             data-reveal="5"

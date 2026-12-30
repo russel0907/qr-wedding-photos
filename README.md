@@ -77,7 +77,7 @@ components/
 ├─ Portal.tsx            Renders overlays into <body>
 └─ Gallery.tsx           Masonry grid + lightbox
 public/
-└─ envelope.jpg          Envelope artwork shown before the site opens
+└─ envelope.png          Envelope artwork shown before the site opens
 lib/
 ├─ config.ts             Wedding details + photo settings
 ├─ drive.ts              Drive REST client (fetch + OAuth refresh token)

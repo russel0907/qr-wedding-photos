@@ -97,7 +97,7 @@ export function Envelope({ children }: { children: ReactNode }) {
               >
                 <span className="absolute inset-y-0 left-0 w-[200%] backface-hidden">
                   <Image
-                    src="/envelope.jpg"
+                    src="/envelope.png"
                     alt=""
                     fill
                     unoptimized
@@ -115,7 +115,7 @@ export function Envelope({ children }: { children: ReactNode }) {
               >
                 <span className="absolute inset-y-0 right-0 w-[200%] backface-hidden">
                   <Image
-                    src="/envelope.jpg"
+                    src="/envelope.png"
                     alt=""
                     fill
                     unoptimized
