@@ -87,19 +87,25 @@ export function Hero() {
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/80 via-black/35 to-black/5" />
 
       <div className="w-full px-6 pb-8 pt-24 text-left">
-        <h1 className="font-serif text-5xl leading-[1.03] tracking-tight text-white sm:text-6xl">
+        <h1
+          data-reveal="1"
+          className="font-serif text-5xl leading-[1.03] tracking-tight text-white sm:text-6xl"
+        >
           {/* Groom upright and heavier; bride italic and lighter. */}
           <span className="font-semibold">{wedding.first}</span>
           <span className="mx-2 font-light text-white/70">&amp;</span>
           <span className="font-light italic">{wedding.second}</span>
         </h1>
-        <p className="mt-1 font-serif text-2xl italic text-white/90 sm:text-3xl">
+        <p
+          data-reveal="2"
+          className="mt-1 font-serif text-2xl italic text-white/90 sm:text-3xl"
+        >
           {wedding.dateShort}
         </p>
 
         <QuickUpload />
 
-        <p className="mt-4 text-sm text-white/75">
+        <p data-reveal="4" className="mt-4 text-sm text-white/75">
           <span className="font-semibold text-white">
             {images === null ? "…" : count}
           </span>{" "}

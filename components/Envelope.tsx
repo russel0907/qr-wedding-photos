@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
-const OPEN_MS = 2100;
+const OPEN_MS = 3700;
 
 /**
  * Set once the envelope has been opened. Module scope — the client bundle is
@@ -23,12 +23,12 @@ type Phase = "closed" | "opening" | "open";
 const EASE = "ease-[cubic-bezier(0.4,0,0.2,1)]";
 
 /** Shared by everything that dissolves when the envelope opens. */
-const DISSOLVE = `transition duration-[2000ms] ${EASE} motion-reduce:transition-none`;
+const DISSOLVE = `transition duration-[3000ms] ${EASE} motion-reduce:transition-none`;
 
 /** One leaf of the envelope. Each is half the width and clips its own image. */
 const PANEL =
   `absolute inset-y-0 w-1/2 overflow-hidden will-change-transform ` +
-  `backface-hidden transition-transform duration-[2000ms] ${EASE} motion-reduce:transition-none`;
+  `backface-hidden transition-transform duration-[3600ms] ${EASE} motion-reduce:transition-none`;
 
 export function Envelope({ children }: { children: ReactNode }) {
   // On the very first render this is false, matching the prerendered HTML.
@@ -66,8 +66,8 @@ export function Envelope({ children }: { children: ReactNode }) {
   return (
     <>
       <div
-        className={`flex flex-1 flex-col transition duration-[5200ms] ${EASE} delay-[500ms] motion-reduce:transition-none ${
-          revealed ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
+        className={`flex flex-1 flex-col ${
+          revealed ? "reveal-content opacity-100" : "opacity-0"
         }`}
       >
         {children}

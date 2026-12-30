@@ -355,7 +355,10 @@ export function Gallery({
       )}
 
       {albums.length > 0 && (
-        <div className="-mx-1 mb-5 flex gap-4 overflow-x-auto px-1 pb-2">
+        <div
+          data-reveal="5"
+          className="-mx-1 mb-5 flex gap-4 overflow-x-auto px-1 pb-2"
+        >
           {albums.map((album) => {
             const isActive = albumFilter === album.name;
             return (
@@ -401,10 +404,13 @@ export function Gallery({
       )}
 
       {albums.length > 0 && (
-        <div className="mb-6 h-px bg-gradient-to-r from-transparent via-burgundy/40 to-transparent" />
+        <div
+          data-reveal="6"
+          className="mb-6 h-px bg-gradient-to-r from-transparent via-burgundy/40 to-transparent"
+        />
       )}
 
-      <div className={columns}>
+      <div data-reveal="7" className={columns}>
         {list.map((image, index) => {
           const isLiked = liked.has(image.id);
           return (

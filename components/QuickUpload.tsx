@@ -211,7 +211,7 @@ export function QuickUpload() {
         }}
       />
 
-      <div className="mt-6 flex flex-row gap-3">
+      <div data-reveal="3" className="mt-6 flex flex-row gap-3">
         <button
           type="button"
           onClick={() => cameraRef.current?.click()}
