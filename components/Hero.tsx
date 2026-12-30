@@ -1,31 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
+import { QuickUpload } from "@/components/QuickUpload";
 import { wedding } from "@/lib/config";
 import type { GalleryImage } from "@/lib/drive";
 
 const REFRESH_MS = 15_000;
 const SLIDE_MS = 5_000;
 const SLIDE_FADE = "animate-[hero-fade_1800ms_ease-in-out_both]";
-
-function CameraIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className="h-5 w-5"
-    >
-      <path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.2a2 2 0 0 0 1.7-.95l.6-1.05A2 2 0 0 1 10.7 3h2.6a2 2 0 0 1 1.7 1l.6 1.05A2 2 0 0 0 17.3 6h1.2A2.5 2.5 0 0 1 21 8.5v8A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5v-8Z" />
-      <circle cx="12" cy="12.5" r="3.5" />
-    </svg>
-  );
-}
 
 export function Hero() {
   const [images, setImages] = useState<GalleryImage[] | null>(null);
@@ -112,13 +94,7 @@ export function Hero() {
           {wedding.dateShort}
         </p>
 
-        <Link
-          href="/upload"
-          className="mt-6 inline-flex items-center gap-2.5 rounded-xl bg-gold px-6 py-3.5 text-sm font-semibold text-cream shadow-lg transition-transform hover:scale-[1.02]"
-        >
-          <CameraIcon />
-          Upload Photos
-        </Link>
+        <QuickUpload />
 
         <p className="mt-4 text-sm text-white/75">
           <span className="font-semibold text-white">

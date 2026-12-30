@@ -1,10 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import type { ReactNode } from "react";
-import { createPortal } from "react-dom";
 import type { GalleryImage } from "@/lib/drive";
+import { Portal } from "@/components/Portal";
 
 type Payload = {
   configured?: boolean;
@@ -13,20 +11,6 @@ type Payload = {
 };
 
 const REFRESH_MS = 15_000;
-
-/**
- * Renders into <body> instead of in place.
- *
- * The landing page wraps its content in a div carrying `translate-y-0`, and any
- * `translate` value creates a containing block for `position: fixed`
- * descendants. Without this portal the lightbox would size itself to that
- * wrapper — the whole page, hero plus every gallery row — instead of the
- * viewport, making the preview absurdly tall.
- */
-function Portal({ children }: { children: ReactNode }) {
-  if (typeof document === "undefined") return null;
-  return createPortal(children, document.body);
-}
 
 const DEFAULT_COLUMNS = "columns-2 gap-3 sm:columns-3 sm:gap-4 lg:columns-4";
 const DEFAULT_SKELETON = "grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4";
@@ -109,6 +93,16 @@ export function Gallery({
     };
   }, [load]);
 
+  // Refresh straight away when the uploader finishes, instead of waiting for
+  // the next poll.
+  useEffect(() => {
+    function onAdded() {
+      load();
+    }
+    window.addEventListener("wedding-photo-added", onAdded);
+    return () => window.removeEventListener("wedding-photo-added", onAdded);
+  }, [load]);
+
   const list = images ?? [];
   const current = active === null ? null : list[active];
 
@@ -167,12 +161,6 @@ export function Gallery({
         <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-muted">
           {error ?? "Be the first to add one — it only takes a few seconds."}
         </p>
-        <Link
-          href="/upload"
-          className="mt-6 inline-block rounded-full bg-gold px-7 py-3 text-sm font-medium text-cream transition-transform hover:scale-[1.02]"
-        >
-          Share a photo
-        </Link>
       </div>
     );
   }

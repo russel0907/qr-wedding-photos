@@ -23,10 +23,10 @@ export default function GalleryPage() {
           {monogram}
         </Link>
         <Link
-          href="/upload"
+          href="/"
           className="rounded-full border border-gold/40 px-5 py-2 text-sm text-ink transition-colors hover:bg-gold hover:text-cream"
         >
-          Upload
+          Home
         </Link>
       </header>
 

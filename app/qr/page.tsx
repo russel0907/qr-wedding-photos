@@ -7,7 +7,6 @@ export const metadata: Metadata = {
 
 const SITE =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://qr-wedding-photos.vercel.app";
-const UPLOAD_URL = `${SITE}/upload`;
 
 export default function QrPage() {
   return (
@@ -20,11 +19,11 @@ export default function QrPage() {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/qr-upload.png"
-        alt={`QR code linking to ${UPLOAD_URL}`}
+        alt={`QR code linking to ${SITE}`}
         className="mt-10 w-full max-w-xs rounded-3xl border border-gold/20 bg-white p-3 shadow-sm"
       />
 
-      <p className="mt-6 break-all text-xs text-muted">{UPLOAD_URL}</p>
+      <p className="mt-6 break-all text-xs text-muted">{SITE}</p>
     </main>
   );
 }

@@ -64,7 +64,6 @@ app/
 ├─ layout.tsx            Fonts + metadata
 ├─ page.tsx              Landing page: names, date, upload CTA
 ├─ globals.css           Tailwind theme tokens
-├─ upload/page.tsx       Upload page
 ├─ gallery/page.tsx      Shared gallery
 └─ api/
    ├─ status/route.ts    GET  — is Drive connected / is a code needed
@@ -74,7 +73,8 @@ app/
    └─ image/[id]/route.ts  GET — cached full image
 components/
 ├─ Envelope.tsx          Wax-sealed envelope gate on the landing page
-├─ Uploader.tsx          Dropzone, queue, progress, retry
+├─ QuickUpload.tsx       Camera / upload buttons + sheet
+├─ Portal.tsx            Renders overlays into <body>
 └─ Gallery.tsx           Masonry grid + lightbox
 public/
 └─ envelope.jpg          Envelope artwork shown before the site opens
@@ -111,7 +111,7 @@ export const photoSettings = {
 
 ## How a photo travels
 
-1. Guest picks photos on the upload page.
+1. Guest taps Open camera or Upload photos on the home page.
 2. The browser shrinks each one to `maxDimension` on a canvas, which also
    converts iPhone HEIC into plain JPEG.
 3. `POST /api/upload` pushes it into the Drive folder. Uploader name and

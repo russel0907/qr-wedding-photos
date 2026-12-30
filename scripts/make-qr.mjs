@@ -13,9 +13,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import QRCode from "qrcode";
 
 const target =
-  process.argv[2] ??
-  process.env.QR_URL ??
-  "https://qr-wedding-photos.vercel.app/upload";
+  process.argv[2] ?? process.env.QR_URL ?? "https://qr-wedding-photos.vercel.app/";
 
 const options = {
   margin: 2,
