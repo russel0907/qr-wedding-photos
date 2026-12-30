@@ -6,6 +6,8 @@ import { wedding } from "@/lib/config";
 import type { GalleryImage } from "@/lib/drive";
 
 const REFRESH_MS = 15_000;
+const SLIDE_MS = 5_000;
+const SLIDE_FADE = "animate-[hero-fade_1800ms_ease-in-out_both]";
 
 function CameraIcon() {
   return (
@@ -52,19 +54,49 @@ export function Hero() {
     };
   }, []);
 
-  const count = images?.length ?? 0;
-  // The newest upload doubles as the cover photo until a dedicated one exists.
-  const cover = images?.[0];
+  // Rotate the cover through the uploaded photos.
+  const [index, setIndex] = useState(0);
+  const slideCount = images?.length ?? 0;
+
+  useEffect(() => {
+    if (slideCount < 2) return;
+    const id = window.setInterval(() => {
+      setIndex((current) => (current + 1) % slideCount);
+    }, SLIDE_MS);
+    return () => window.clearInterval(id);
+  }, [slideCount]);
+
+  const count = slideCount;
+
+  const activeIndex = slideCount ? index % slideCount : 0;
+  const cover = images?.[activeIndex];
+  // Kept mounted underneath so the incoming photo has something to fade over.
+  const previous =
+    slideCount > 1
+      ? images?.[(activeIndex - 1 + slideCount) % slideCount]
+      : undefined;
 
   return (
     <section className="relative isolate flex min-h-[68vh] w-full flex-col justify-end overflow-hidden">
       {cover ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={`/api/thumb/${cover.id}`}
-          alt=""
-          className="absolute inset-0 -z-20 h-full w-full object-cover"
-        />
+        <>
+          {previous && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={previous.id}
+              src={`/api/thumb/${previous.id}`}
+              alt=""
+              className="absolute inset-0 -z-20 h-full w-full object-cover"
+            />
+          )}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            key={cover.id}
+            src={`/api/thumb/${cover.id}`}
+            alt=""
+            className={`absolute inset-0 -z-20 h-full w-full object-cover ${SLIDE_FADE}`}
+          />
+        </>
       ) : (
         <div className="absolute inset-0 -z-20 bg-gradient-to-br from-[#4b3f33] via-[#6d5c47] to-[#2a2521]" />
       )}

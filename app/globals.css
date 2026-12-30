@@ -22,3 +22,13 @@
     color: var(--color-ink);
   }
 }
+
+/* Hero cover cross-fade — the incoming photo fades in over the outgoing one. */
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
