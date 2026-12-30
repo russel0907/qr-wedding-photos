@@ -29,6 +29,7 @@ export type GalleryImage = {
   height: number | null;
   createdAt: string;
   size: number;
+  likes: number;
 };
 
 type DriveFile = {
@@ -226,7 +227,42 @@ function toGalleryImage(file: DriveFile): GalleryImage {
     height: Number(props.h) || null,
     createdAt: file.createdTime ?? new Date().toISOString(),
     size: Number(file.size) || 0,
+    likes: Number(props.likes) || 0,
   };
+}
+
+/**
+ * Increment or decrement a photo's like count, stored in the file's
+ * `appProperties` so every guest sees the same number.
+ */
+export async function setLike(id: string, liked: boolean): Promise<number> {
+  const metaUrl = `${DRIVE_API}/files/${encodeURIComponent(
+    id,
+  )}?fields=${encodeURIComponent("appProperties")}`;
+
+  const metaRes = await driveFetch(metaUrl);
+  if (!metaRes.ok) throw new Error(`Drive lookup failed: ${metaRes.status}`);
+
+  const meta = (await metaRes.json()) as {
+    appProperties?: Record<string, string>;
+  };
+  const props = meta.appProperties ?? {};
+  const current = Number(props.likes) || 0;
+  const next = Math.max(0, liked ? current + 1 : current - 1);
+
+  // appProperties is replaced wholesale, so send the whole map back.
+  const patchRes = await driveFetch(
+    `${DRIVE_API}/files/${encodeURIComponent(id)}?fields=${encodeURIComponent("id")}`,
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ appProperties: { ...props, likes: String(next) } }),
+    },
+  );
+  if (!patchRes.ok) throw new Error(`Drive like failed: ${patchRes.status}`);
+
+  invalidateListCache();
+  return next;
 }
 
 

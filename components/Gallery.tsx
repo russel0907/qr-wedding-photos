@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { GalleryImage } from "@/lib/drive";
 import { Portal } from "@/components/Portal";
+import { timeAgo } from "@/lib/time-ago";
 
 type Payload = {
   configured?: boolean;
@@ -11,6 +12,7 @@ type Payload = {
 };
 
 const REFRESH_MS = 15_000;
+const LIKED_KEY = "wedding-box-liked";
 
 const DEFAULT_COLUMNS = "columns-2 gap-3 sm:columns-3 sm:gap-4 lg:columns-4";
 const DEFAULT_SKELETON = "grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4";
@@ -57,6 +59,61 @@ function LightboxImage({ src, alt }: { src: string; alt: string }) {
   );
 }
 
+function HeartIcon({ filled }: { filled: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="h-3.5 w-3.5"
+      fill={filled ? "currentColor" : "none"}
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 20.3S4.8 15.9 4.8 10.9A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.2 3.3c0 5-7.2 9.4-7.2 9.4Z" />
+    </svg>
+  );
+}
+
+function DownloadIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="h-3.5 w-3.5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 4v10" />
+      <path d="M8.5 11.5 12 15l3.5-3.5" />
+      <path d="M5 19h14" />
+    </svg>
+  );
+}
+
+function ShareIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="h-3.5 w-3.5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 4v9" />
+      <path d="M8.5 7.5 12 4l3.5 3.5" />
+      <path d="M5 13v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5" />
+    </svg>
+  );
+}
+
 export function Gallery({
   columns = DEFAULT_COLUMNS,
   skeleton = DEFAULT_SKELETON,
@@ -66,6 +123,8 @@ export function Gallery({
   const [configured, setConfigured] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [active, setActive] = useState<number | null>(null);
+  const [liked, setLiked] = useState<Set<string>>(new Set());
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -90,6 +149,23 @@ export function Gallery({
     };
   }, [load]);
 
+  // Remember which photos this browser has liked, so the heart can toggle.
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(LIKED_KEY);
+      if (!raw) return;
+      const parsed: unknown = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return;
+      const id = window.setTimeout(
+        () => setLiked(new Set(parsed.map(String))),
+        0,
+      );
+      return () => window.clearTimeout(id);
+    } catch {
+      // corrupt storage — start fresh
+    }
+  }, []);
+
   // Refresh straight away when the uploader finishes, instead of waiting for
   // the next poll.
   useEffect(() => {
@@ -102,6 +178,68 @@ export function Gallery({
 
   const list = images ?? [];
   const current = active === null ? null : list[active];
+
+  function toggleLike(image: GalleryImage) {
+    const wasLiked = liked.has(image.id);
+    const next = new Set(liked);
+    if (wasLiked) next.delete(image.id);
+    else next.add(image.id);
+
+    setLiked(next);
+    try {
+      window.localStorage.setItem(LIKED_KEY, JSON.stringify([...next]));
+    } catch {
+      // storage unavailable — the like still counts for this session
+    }
+
+    // Optimistic: flip the number straight away, then reconcile with Drive.
+    const delta = wasLiked ? -1 : 1;
+    setImages((prev) =>
+      prev
+        ? prev.map((item) =>
+            item.id === image.id
+              ? { ...item, likes: Math.max(0, item.likes + delta) }
+              : item,
+          )
+        : prev,
+    );
+
+    fetch("/api/like", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: image.id, liked: !wasLiked }),
+    })
+      .then((res) => res.json())
+      .then((data: { likes?: number }) => {
+        if (typeof data.likes !== "number") return;
+        const confirmed = data.likes;
+        setImages((prev) =>
+          prev
+            ? prev.map((item) =>
+                item.id === image.id ? { ...item, likes: confirmed } : item,
+              )
+            : prev,
+        );
+      })
+      .catch(() => {
+        // keep the optimistic number; the next poll reconciles
+      });
+  }
+
+  async function sharePhoto(image: GalleryImage) {
+    const url = `${window.location.origin}/api/image/${image.id}`;
+    try {
+      if (typeof navigator !== "undefined" && navigator.share) {
+        await navigator.share({ title: "Wedding photo", url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      setCopiedId(image.id);
+      window.setTimeout(() => setCopiedId(null), 1800);
+    } catch {
+      // share sheet dismissed — nothing to do
+    }
+  }
 
   useEffect(() => {
     if (active === null) return;
@@ -171,28 +309,86 @@ export function Gallery({
       )}
 
       <div className={columns}>
-        {list.map((image, index) => (
-          <button
-            key={image.id}
-            type="button"
-            onClick={() => setActive(index)}
-            className="mb-2 block w-full break-inside-avoid overflow-hidden rounded-2xl border border-gold/15 bg-white/60 transition-transform hover:scale-[1.01] sm:mb-3"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={`/api/thumb/${image.id}`}
-              alt={image.caption ?? `Photo from ${image.uploader ?? "a guest"}`}
-              loading="lazy"
-              style={
-                image.width && image.height
-                  ? { aspectRatio: `${image.width} / ${image.height}` }
-                  : undefined
-              }
-              className="w-full object-cover"
-            />
-          </button>
-        ))}
+        {list.map((image, index) => {
+          const isLiked = liked.has(image.id);
+          return (
+            <div
+              key={image.id}
+              className="relative mb-2 break-inside-avoid overflow-hidden rounded-2xl border border-gold/15 bg-white/60 sm:mb-3"
+            >
+              <button
+                type="button"
+                onClick={() => setActive(index)}
+                aria-label="Open photo"
+                className="block w-full transition-transform duration-300 hover:scale-[1.02]"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={`/api/thumb/${image.id}`}
+                  alt={image.caption ?? `Photo from ${image.uploader ?? "a guest"}`}
+                  loading="lazy"
+                  style={
+                    image.width && image.height
+                      ? { aspectRatio: `${image.width} / ${image.height}` }
+                      : undefined
+                  }
+                  className="w-full object-cover"
+                />
+              </button>
+
+              {/* Shadow gradient so the meta stays readable and the tile has depth. */}
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent px-2 pb-2 pt-12">
+                <p className="text-[10px] leading-none text-white/75">
+                  {timeAgo(image.createdAt)}
+                </p>
+
+                <div className="pointer-events-auto mt-2 flex items-center gap-3 text-white">
+                  <button
+                    type="button"
+                    onClick={() => toggleLike(image)}
+                    aria-pressed={isLiked}
+                    aria-label={isLiked ? "Unlike photo" : "Like photo"}
+                    className="flex items-center gap-1 transition-transform active:scale-90"
+                  >
+                    <HeartIcon filled={isLiked} />
+                    {image.likes > 0 && (
+                      <span className="text-[11px] font-semibold leading-none">
+                        {image.likes}
+                      </span>
+                    )}
+                  </button>
+
+                  <a
+                    href={`/api/image/${image.id}`}
+                    download={image.name}
+                    aria-label="Download photo"
+                    className="transition-transform active:scale-90"
+                  >
+                    <DownloadIcon />
+                  </a>
+
+                  <button
+                    type="button"
+                    onClick={() => sharePhoto(image)}
+                    aria-label="Share photo"
+                    className="ml-auto transition-transform active:scale-90"
+                  >
+                    <ShareIcon />
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        })}
       </div>
+
+      {copiedId && (
+        <Portal>
+          <div className="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-ink/90 px-4 py-2 text-xs font-medium text-cream shadow-lg">
+            Link copied
+          </div>
+        </Portal>
+      )}
 
       {current && (
         <Portal>
