@@ -61,3 +61,13 @@
     opacity: 0;
   }
 }
+
+/* Music player title — scrolls right to left, looping seamlessly. */
+@keyframes music-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}

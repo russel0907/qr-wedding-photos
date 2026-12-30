@@ -97,44 +97,49 @@ export function MusicPlayer() {
       />
 
       <div className="fixed right-4 top-4 z-40 flex flex-col items-end gap-2">
-        {/* Mini player bar */}
-        <div className="flex items-center gap-1 rounded-full bg-burgundy/95 py-1.5 pl-1.5 pr-3 text-cream shadow-lg backdrop-blur-sm">
-          <button
-            type="button"
-            onClick={() => go(-1)}
-            aria-label="Previous song"
-            className="grid h-8 w-8 place-items-center rounded-full transition-colors hover:bg-cream/15 active:scale-90"
-          >
-            <PrevIcon />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setPlaying((value) => !value)}
-            aria-label={playing ? "Pause" : "Play"}
-            className="grid h-9 w-9 place-items-center rounded-full bg-cream text-burgundy transition-transform hover:scale-105 active:scale-95"
-          >
-            {playing ? <PauseIcon /> : <PlayIcon />}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => go(1)}
-            aria-label="Next song"
-            className="grid h-8 w-8 place-items-center rounded-full transition-colors hover:bg-cream/15 active:scale-90"
-          >
-            <NextIcon />
-          </button>
-
+        {/* Mini player: scrolling title on top, controls underneath. */}
+        <div className="rounded-2xl bg-burgundy/95 px-2 py-2 text-cream shadow-lg backdrop-blur-sm">
           <button
             type="button"
             onClick={() => setOpen((value) => !value)}
             aria-label={open ? "Hide playlist" : "Show playlist"}
             aria-expanded={open}
-            className="ml-1 max-w-[104px] truncate text-[11px] font-medium"
+            className="block w-[136px] overflow-hidden"
           >
-            {track?.title ?? "Playlist"}
+            <span className="flex w-max whitespace-nowrap text-[11px] font-medium motion-safe:animate-[music-marquee_10s_linear_infinite]">
+              <span className="pr-6">{track?.title ?? "Playlist"}</span>
+              <span className="pr-6">{track?.title ?? "Playlist"}</span>
+            </span>
           </button>
+
+          <div className="mt-1.5 flex items-center justify-center gap-1">
+            <button
+              type="button"
+              onClick={() => go(-1)}
+              aria-label="Previous song"
+              className="grid h-8 w-8 place-items-center rounded-full transition-colors hover:bg-cream/15 active:scale-90"
+            >
+              <PrevIcon />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setPlaying((value) => !value)}
+              aria-label={playing ? "Pause" : "Play"}
+              className="grid h-9 w-9 place-items-center rounded-full bg-cream text-burgundy transition-transform hover:scale-105 active:scale-95"
+            >
+              {playing ? <PauseIcon /> : <PlayIcon />}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => go(1)}
+              aria-label="Next song"
+              className="grid h-8 w-8 place-items-center rounded-full transition-colors hover:bg-cream/15 active:scale-90"
+            >
+              <NextIcon />
+            </button>
+          </div>
         </div>
 
         {open && (
