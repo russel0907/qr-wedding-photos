@@ -50,6 +50,7 @@ export function Uploader() {
   const [progress, setProgress] = useState({ done: 0, total: 0 });
   const [uploaded, setUploaded] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const cameraRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const saved = window.localStorage.getItem(NAME_STORAGE_KEY);
@@ -272,15 +273,37 @@ export function Uploader() {
             event.target.value = "";
           }}
         />
+        {/* capture="environment" tells mobile browsers to open the rear camera. */}
+        <input
+          ref={cameraRef}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          className="hidden"
+          onChange={(event) => {
+            addFiles(event.target.files);
+            event.target.value = "";
+          }}
+        />
         <p className="font-serif text-xl text-ink">Drop your photos here</p>
         <p className="mt-1 text-sm text-muted">or pick them from your device</p>
-        <button
-          type="button"
-          onClick={() => inputRef.current?.click()}
-          className="mt-6 rounded-full bg-gold px-7 py-3 text-sm font-medium text-cream transition-transform hover:scale-[1.02]"
-        >
-          Choose photos
-        </button>
+
+        <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <button
+            type="button"
+            onClick={() => cameraRef.current?.click()}
+            className="w-full rounded-full bg-gold px-7 py-3 text-sm font-medium text-cream transition-transform hover:scale-[1.02] sm:w-auto"
+          >
+            Open camera
+          </button>
+          <button
+            type="button"
+            onClick={() => inputRef.current?.click()}
+            className="w-full rounded-full border border-gold/40 px-7 py-3 text-sm font-medium text-ink transition-colors hover:bg-white/60 sm:w-auto"
+          >
+            Upload photos
+          </button>
+        </div>
       </div>
 
 
@@ -348,7 +371,7 @@ export function Uploader() {
             ? "Uploading…"
             : pending.length > 0
               ? `Upload ${pending.length} photo${pending.length === 1 ? "" : "s"}`
-              : "Choose photos first"}
+              : "Add photos first"}
         </button>
 
         {!name.trim() && pending.length > 0 && (
