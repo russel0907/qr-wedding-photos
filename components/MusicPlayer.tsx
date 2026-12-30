@@ -4,21 +4,39 @@ import { useEffect, useRef, useState } from "react";
 import { Portal } from "@/components/Portal";
 import { playlist } from "@/lib/config";
 
-function NoteIcon({ playing }: { playing: boolean }) {
+const ICON = "h-4 w-4";
+
+function PrevIcon() {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      className={`h-5 w-5 ${playing ? "animate-pulse" : ""}`}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M9 18V6l10-2v12" />
-      <circle cx="6.5" cy="18" r="2.5" />
-      <circle cx="16.5" cy="16" r="2.5" />
+    <svg viewBox="0 0 24 24" className={ICON} fill="currentColor" aria-hidden="true">
+      <path d="M5 5h2v14H5z" />
+      <path d="M20 5v14L9.5 12 20 5Z" />
+    </svg>
+  );
+}
+
+function NextIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className={ICON} fill="currentColor" aria-hidden="true">
+      <path d="M17 5h2v14h-2z" />
+      <path d="M4 5v14l10.5-7L4 5Z" />
+    </svg>
+  );
+}
+
+function PlayIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className={ICON} fill="currentColor" aria-hidden="true">
+      <path d="M8 5v14l11-7L8 5Z" />
+    </svg>
+  );
+}
+
+function PauseIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className={ICON} fill="currentColor" aria-hidden="true">
+      <rect x="7" y="5" width="3.5" height="14" rx="1" />
+      <rect x="13.5" y="5" width="3.5" height="14" rx="1" />
     </svg>
   );
 }
@@ -31,6 +49,7 @@ export function MusicPlayer() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const track = playlist[current];
+  const total = playlist.length;
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -51,6 +70,10 @@ export function MusicPlayer() {
     );
   }, [playing, current]);
 
+  function go(step: number) {
+    setCurrent((index) => (index + step + total) % total);
+  }
+
   function playTrack(index: number) {
     setCurrent(index);
     setPlaying(true);
@@ -61,7 +84,7 @@ export function MusicPlayer() {
       <audio
         ref={audioRef}
         src={track?.src}
-        onEnded={() => setCurrent((i) => (i + 1) % playlist.length)}
+        onEnded={() => go(1)}
         onError={() => {
           setFailed(true);
           setPlaying(false);
@@ -69,15 +92,45 @@ export function MusicPlayer() {
       />
 
       <div className="fixed right-4 top-4 z-40 flex flex-col items-end gap-2">
-        <button
-          type="button"
-          onClick={() => setOpen((value) => !value)}
-          aria-label={open ? "Close playlist" : "Open playlist"}
-          aria-expanded={open}
-          className="grid h-11 w-11 place-items-center rounded-full bg-burgundy text-cream shadow-lg transition-transform hover:scale-105 active:scale-95"
-        >
-          <NoteIcon playing={playing} />
-        </button>
+        {/* Mini player bar */}
+        <div className="flex items-center gap-1 rounded-full bg-burgundy/95 py-1.5 pl-1.5 pr-3 text-cream shadow-lg backdrop-blur-sm">
+          <button
+            type="button"
+            onClick={() => go(-1)}
+            aria-label="Previous song"
+            className="grid h-8 w-8 place-items-center rounded-full transition-colors hover:bg-cream/15 active:scale-90"
+          >
+            <PrevIcon />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setPlaying((value) => !value)}
+            aria-label={playing ? "Pause" : "Play"}
+            className="grid h-9 w-9 place-items-center rounded-full bg-cream text-burgundy transition-transform hover:scale-105 active:scale-95"
+          >
+            {playing ? <PauseIcon /> : <PlayIcon />}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => go(1)}
+            aria-label="Next song"
+            className="grid h-8 w-8 place-items-center rounded-full transition-colors hover:bg-cream/15 active:scale-90"
+          >
+            <NextIcon />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setOpen((value) => !value)}
+            aria-label={open ? "Hide playlist" : "Show playlist"}
+            aria-expanded={open}
+            className="ml-1 max-w-[104px] truncate text-[11px] font-medium"
+          >
+            {track?.title ?? "Playlist"}
+          </button>
+        </div>
 
         {open && (
           <div className="w-56 overflow-hidden rounded-2xl border border-gold/20 bg-cream/95 p-2 shadow-xl backdrop-blur-sm">
@@ -115,15 +168,6 @@ export function MusicPlayer() {
                 );
               })}
             </ul>
-
-            <button
-              type="button"
-              onClick={() => setPlaying((value) => !value)}
-              disabled={failed}
-              className="mt-1 w-full rounded-xl bg-burgundy px-3 py-2 text-[11px] font-semibold text-cream transition-transform active:scale-[0.98] disabled:opacity-40"
-            >
-              {playing ? "Pause" : "Play"}
-            </button>
 
             {failed && (
               <p className="px-2 pb-1 pt-2 text-[10px] leading-relaxed text-muted">
