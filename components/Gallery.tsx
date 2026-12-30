@@ -33,11 +33,22 @@ type GalleryProps = {
  * taller than the viewport, and stays invisible behind a spinner until the
  * bytes have fully arrived — no half-painted image, no progressive reveal.
  */
-function LightboxImage({ src, alt }: { src: string; alt: string }) {
+function LightboxImage({
+  src,
+  alt,
+  onAdvance,
+}: {
+  src: string;
+  alt: string;
+  onAdvance: () => void;
+}) {
   const [loaded, setLoaded] = useState(false);
 
   return (
-    <div className="relative flex h-full min-h-0 min-w-0 flex-1 items-center justify-center">
+    <div
+      onClick={onAdvance}
+      className="relative flex h-full min-h-0 min-w-0 flex-1 cursor-pointer items-center justify-center"
+    >
       {!loaded && (
         <span
           role="status"
@@ -349,8 +360,10 @@ export function Gallery({
                 key={album.name}
                 type="button"
                 onClick={() => {
-                  setActive(null);
-                  setAlbumFilter(isActive ? null : album.name);
+                  // Open the album straight into the preview, so you can tap
+                  // through its photos.
+                  setAlbumFilter(album.name);
+                  setActive(0);
                 }}
                 aria-pressed={isActive}
                 className="flex w-[76px] shrink-0 flex-col items-center gap-1.5"
@@ -382,6 +395,10 @@ export function Gallery({
             );
           })}
         </div>
+      )}
+
+      {albums.length > 0 && (
+        <div className="mb-6 h-px bg-gradient-to-r from-transparent via-burgundy/40 to-transparent" />
       )}
 
       {albumFilter && (
@@ -523,6 +540,11 @@ export function Gallery({
                 key={current.id}
                 src={`/api/image/${current.id}`}
                 alt={current.caption ?? "Wedding photo"}
+                onAdvance={() =>
+                  setActive((index) =>
+                    index === null ? index : (index + 1) % shown.length,
+                  )
+                }
               />
 
               <button
