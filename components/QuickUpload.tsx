@@ -43,6 +43,7 @@ export function QuickUpload() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [name, setName] = useState("");
   const [caption, setCaption] = useState("");
+  const [album, setAlbum] = useState("");
   const [code, setCode] = useState("");
   const [codeRequired, setCodeRequired] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -137,6 +138,7 @@ export function QuickUpload() {
           );
           form.append("uploader", name.trim());
           form.append("caption", caption.trim());
+          form.append("album", album.trim());
           form.append("width", String(resized.width));
           form.append("height", String(resized.height));
 
@@ -252,6 +254,21 @@ export function QuickUpload() {
                   placeholder="Aunty May"
                   className="mt-2 w-full rounded-2xl border border-gold/25 bg-white px-4 py-3 text-ink outline-none placeholder:text-muted/50 focus:border-gold"
                 />
+              </label>
+
+              <label className="mt-3 block">
+                <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted">
+                  Album name (optional)
+                </span>
+                <input
+                  value={album}
+                  onChange={(event) => setAlbum(event.target.value)}
+                  placeholder={name.trim() || "Aunty May"}
+                  className="mt-2 w-full rounded-2xl border border-gold/25 bg-white px-4 py-3 text-ink outline-none placeholder:text-muted/50 focus:border-gold"
+                />
+                <span className="mt-1.5 block text-[11px] text-muted">
+                  Groups these photos together. Leave blank to use your name.
+                </span>
               </label>
 
               <label className="mt-3 block">

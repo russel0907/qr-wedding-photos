@@ -30,6 +30,7 @@ export type GalleryImage = {
   createdAt: string;
   size: number;
   likes: number;
+  album: string | null;
 };
 
 type DriveFile = {
@@ -166,6 +167,7 @@ export async function uploadImage(params: {
   mimeType: string;
   uploader: string;
   caption: string;
+  album: string;
   width: number;
   height: number;
 }): Promise<GalleryImage> {
@@ -180,6 +182,7 @@ export async function uploadImage(params: {
     description: params.caption,
     appProperties: {
       uploader: params.uploader.slice(0, 100),
+      ...(params.album ? { album: params.album.slice(0, 100) } : {}),
       w: String(Math.round(params.width)),
       h: String(Math.round(params.height)),
     },
@@ -228,6 +231,9 @@ function toGalleryImage(file: DriveFile): GalleryImage {
     createdAt: file.createdTime ?? new Date().toISOString(),
     size: Number(file.size) || 0,
     likes: Number(props.likes) || 0,
+    // Older photos predate albums — fall back to the uploader's name so they
+    // still group sensibly.
+    album: props.album ?? props.uploader ?? null,
   };
 }
 

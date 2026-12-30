@@ -135,6 +135,7 @@ export function Gallery({
   const [active, setActive] = useState<number | null>(null);
   const [liked, setLiked] = useState<Set<string>>(new Set());
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [albumFilter, setAlbumFilter] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -187,7 +188,28 @@ export function Gallery({
   }, [load]);
 
   const list = images ?? [];
-  const current = active === null ? null : list[active];
+
+  // Group photos into albums — `album` if the uploader named one, otherwise
+  // the uploader's own name.
+  const albumMap = new Map<
+    string,
+    { name: string; cover: GalleryImage; count: number }
+  >();
+  for (const image of list) {
+    const key = image.album ?? image.uploader ?? "Guests";
+    const found = albumMap.get(key);
+    if (found) found.count += 1;
+    else albumMap.set(key, { name: key, cover: image, count: 1 });
+  }
+  const albums = [...albumMap.values()];
+
+  const shown = albumFilter
+    ? list.filter(
+        (image) => (image.album ?? image.uploader ?? "Guests") === albumFilter,
+      )
+    : list;
+
+  const current = active === null ? null : shown[active];
 
   function toggleLike(image: GalleryImage) {
     const wasLiked = liked.has(image.id);
@@ -258,21 +280,21 @@ export function Gallery({
       if (event.key === "Escape") setActive(null);
       if (event.key === "ArrowRight") {
         setActive((index) =>
-          index === null ? index : (index + 1) % Math.max(list.length, 1),
+          index === null ? index : (index + 1) % Math.max(shown.length, 1),
         );
       }
       if (event.key === "ArrowLeft") {
         setActive((index) =>
           index === null
             ? index
-            : (index - 1 + Math.max(list.length, 1)) % Math.max(list.length, 1),
+            : (index - 1 + Math.max(shown.length, 1)) % Math.max(shown.length, 1),
         );
       }
     }
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [active, list.length]);
+  }, [active, shown.length]);
 
   if (images === null) {
     return (
@@ -318,8 +340,68 @@ export function Gallery({
         </p>
       )}
 
+      {albums.length > 0 && (
+        <div className="-mx-1 mb-5 flex gap-4 overflow-x-auto px-1 pb-2">
+          {albums.map((album) => {
+            const isActive = albumFilter === album.name;
+            return (
+              <button
+                key={album.name}
+                type="button"
+                onClick={() => {
+                  setActive(null);
+                  setAlbumFilter(isActive ? null : album.name);
+                }}
+                aria-pressed={isActive}
+                className="flex w-[76px] shrink-0 flex-col items-center gap-1.5"
+              >
+                <span
+                  className={`block h-[68px] w-[68px] overflow-hidden rounded-full border-2 transition-transform active:scale-95 ${
+                    isActive ? "border-burgundy" : "border-gold/30"
+                  }`}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={`/api/thumb/${album.cover.id}`}
+                    alt=""
+                    loading="lazy"
+                    className="h-full w-full object-cover"
+                  />
+                </span>
+                <span
+                  className={`w-full truncate text-center text-[11px] font-medium ${
+                    isActive ? "text-burgundy" : "text-ink"
+                  }`}
+                >
+                  {album.name}
+                </span>
+                <span className="-mt-1 text-[10px] text-muted">
+                  {album.count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {albumFilter && (
+        <div className="mb-4 flex items-center justify-center gap-2">
+          <span className="text-xs text-muted">
+            Showing {albumFilter} · {shown.length} photo
+            {shown.length === 1 ? "" : "s"}
+          </span>
+          <button
+            type="button"
+            onClick={() => setAlbumFilter(null)}
+            className="rounded-full border border-gold/40 px-3 py-1 text-[11px] font-medium text-ink transition-colors hover:bg-gold hover:text-cream"
+          >
+            Show all
+          </button>
+        </div>
+      )}
+
       <div className={columns}>
-        {list.map((image, index) => {
+        {shown.map((image, index) => {
           const isLiked = liked.has(image.id);
           return (
             <div
@@ -410,7 +492,7 @@ export function Gallery({
           >
             <div className="flex items-center justify-between px-5 py-4 text-cream">
               <span className="text-xs tracking-[0.2em] text-cream/60">
-                {active !== null ? active + 1 : 0} / {list.length}
+                {active !== null ? active + 1 : 0} / {shown.length}
               </span>
               <button
                 type="button"
@@ -429,7 +511,7 @@ export function Gallery({
                   setActive((index) =>
                     index === null
                       ? index
-                      : (index - 1 + list.length) % list.length,
+                      : (index - 1 + shown.length) % shown.length,
                   )
                 }
                 className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-cream/25 text-cream transition-colors hover:bg-cream hover:text-ink"
@@ -448,7 +530,7 @@ export function Gallery({
                 aria-label="Next photo"
                 onClick={() =>
                   setActive((index) =>
-                    index === null ? index : (index + 1) % list.length,
+                    index === null ? index : (index + 1) % shown.length,
                   )
                 }
                 className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-cream/25 text-cream transition-colors hover:bg-cream hover:text-ink"

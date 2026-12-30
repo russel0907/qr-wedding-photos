@@ -30,6 +30,7 @@ export async function POST(request: Request) {
 
   const file = form.get("photo");
   const uploader = String(form.get("uploader") ?? "").trim();
+  const albumField = String(form.get("album") ?? "").trim();
   const caption = String(form.get("caption") ?? "").trim();
   const width = Number(form.get("width") ?? 0);
   const height = Number(form.get("height") ?? 0);
@@ -52,6 +53,8 @@ export async function POST(request: Request) {
     const image = await uploadImage({
       bytes,
       filename: buildFilename(uploader, file.name, file.type),
+      // No album name given → the album is simply the person's name.
+      album: albumField || uploader,
       mimeType: file.type,
       uploader,
       caption: caption.slice(0, 500),
