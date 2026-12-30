@@ -85,17 +85,17 @@
 }
 
 .reveal-content [data-reveal] {
-  animation: reveal-rise 1100ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation: reveal-rise 800ms cubic-bezier(0.4, 0, 0.2, 1) both;
 }
 
 .reveal-content [data-reveal="0"] { animation-delay: 0.05s; }
-.reveal-content [data-reveal="1"] { animation-delay: 0.2s; }
-.reveal-content [data-reveal="2"] { animation-delay: 0.45s; }
-.reveal-content [data-reveal="3"] { animation-delay: 0.7s; }
-.reveal-content [data-reveal="4"] { animation-delay: 0.95s; }
-.reveal-content [data-reveal="5"] { animation-delay: 1.25s; }
-.reveal-content [data-reveal="6"] { animation-delay: 1.45s; }
-.reveal-content [data-reveal="7"] { animation-delay: 1.65s; }
+.reveal-content [data-reveal="1"] { animation-delay: 0.3s; }
+.reveal-content [data-reveal="2"] { animation-delay: 0.6s; }
+.reveal-content [data-reveal="3"] { animation-delay: 0.9s; }
+.reveal-content [data-reveal="4"] { animation-delay: 1.2s; }
+.reveal-content [data-reveal="5"] { animation-delay: 1.6s; }
+.reveal-content [data-reveal="6"] { animation-delay: 1.9s; }
+.reveal-content [data-reveal="7"] { animation-delay: 2.2s; }
 
 @media (prefers-reduced-motion: reduce) {
   .reveal-content [data-reveal] {

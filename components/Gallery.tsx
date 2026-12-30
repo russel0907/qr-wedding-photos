@@ -410,12 +410,17 @@ export function Gallery({
         />
       )}
 
-      <div data-reveal="7" className={columns}>
+      <div className={columns}>
         {list.map((image, index) => {
           const isLiked = liked.has(image.id);
           return (
             <div
               key={image.id}
+              data-reveal="7"
+              style={{
+                // Cascade down the grid, capped so it doesn't drag on.
+                animationDelay: `${2.2 + Math.min(index, 12) * 0.05}s`,
+              }}
               className="relative mb-2 break-inside-avoid overflow-hidden rounded-2xl border border-gold/15 bg-white/60 sm:mb-3"
             >
               <button
