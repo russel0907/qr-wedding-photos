@@ -26,6 +26,39 @@ type GalleryProps = {
   square?: boolean;
 };
 
+/**
+ * Full-size photo in the lightbox.
+ *
+ * Fills its box (h-full w-full object-contain) so it can never push the dialog
+ * taller than the viewport, and stays invisible behind a spinner until the
+ * bytes have fully arrived — no half-painted image, no progressive reveal.
+ */
+function LightboxImage({ src, alt }: { src: string; alt: string }) {
+  const [loaded, setLoaded] = useState(false);
+
+  return (
+    <div className="relative flex min-h-0 min-w-0 flex-1 items-center justify-center">
+      {!loaded && (
+        <span
+          role="status"
+          aria-label="Loading photo"
+          className="absolute h-9 w-9 animate-spin rounded-full border-2 border-cream/20 border-t-cream"
+        />
+      )}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt={alt}
+        onLoad={() => setLoaded(true)}
+        onError={() => setLoaded(true)}
+        className={`h-full w-full rounded-xl object-contain transition-opacity duration-500 ${
+          loaded ? "opacity-100" : "opacity-0"
+        }`}
+      />
+    </div>
+  );
+}
+
 export function Gallery({
   columns = DEFAULT_COLUMNS,
   skeleton = DEFAULT_SKELETON,
@@ -186,7 +219,7 @@ export function Gallery({
             </button>
           </div>
 
-          <div className="relative flex flex-1 items-center justify-center gap-2 px-3 pb-2 sm:px-6">
+          <div className="relative flex min-h-0 flex-1 items-center justify-center gap-2 overflow-hidden px-3 pb-2 sm:px-6">
             <button
               type="button"
               aria-label="Previous photo"
@@ -202,11 +235,10 @@ export function Gallery({
               ‹
             </button>
 
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <LightboxImage
+              key={current.id}
               src={`/api/image/${current.id}`}
               alt={current.caption ?? "Wedding photo"}
-              className="max-h-full min-w-0 max-w-full rounded-xl object-contain"
             />
 
             <button
