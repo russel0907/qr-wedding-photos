@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
-const OPEN_MS = 2700;
+const OPEN_MS = 2100;
 
 /**
  * Set once the envelope has been opened. Module scope — the client bundle is
@@ -17,13 +17,18 @@ let openedThisPageLoad = false;
 type Phase = "closed" | "opening" | "open";
 
 /**
- * Slow, symmetric curve — no abrupt start or stop, so the fade drifts in and
- * out like a film dissolve rather than snapping away.
+ * Slow, symmetric curve — no abrupt start or stop, so the motion drifts rather
+ * than snapping.
  */
 const EASE = "ease-[cubic-bezier(0.4,0,0.2,1)]";
 
 /** Shared by everything that dissolves when the envelope opens. */
-const DISSOLVE = `transition duration-[2600ms] ${EASE} motion-reduce:transition-none`;
+const DISSOLVE = `transition duration-[2000ms] ${EASE} motion-reduce:transition-none`;
+
+/** One leaf of the envelope. Each is half the width and clips its own image. */
+const PANEL =
+  `absolute inset-y-0 w-1/2 overflow-hidden will-change-transform ` +
+  `backface-hidden transition-transform duration-[2000ms] ${EASE} motion-reduce:transition-none`;
 
 export function Envelope({ children }: { children: ReactNode }) {
   // On the very first render this is false, matching the prerendered HTML.
@@ -54,9 +59,8 @@ export function Envelope({ children }: { children: ReactNode }) {
 
   const opening = phase === "opening";
 
-  // The page starts drifting up as soon as the envelope begins to lift, and
-  // finishes a beat after it's gone — so the reveal trails the dissolve
-  // instead of snapping in when the overlay unmounts.
+  // The page starts drifting in as soon as the envelope begins to lift, and
+  // finishes well after the doors have opened.
   const revealed = phase !== "closed";
 
   return (
@@ -71,7 +75,7 @@ export function Envelope({ children }: { children: ReactNode }) {
 
       {phase !== "open" && (
         <div className="fixed inset-0 z-50 overflow-hidden">
-          {/* Paper backdrop, then a vignette for depth — both dissolve. */}
+          {/* Paper backdrop, then a vignette for depth — both fade away. */}
           <span
             className={`absolute inset-0 bg-[#f1ebe2] ${DISSOLVE} ${
               opening ? "opacity-0" : "opacity-100"
@@ -83,50 +87,61 @@ export function Envelope({ children }: { children: ReactNode }) {
             }`}
           />
 
-          {/* Outer layer: the slow zoom + fade that dissolves the envelope. */}
-          <div
-            className={`relative mx-auto h-full w-full max-w-[620px] will-change-transform ${DISSOLVE} ${
-              opening ? "scale-[1.08] opacity-0" : "scale-100 opacity-100"
-            }`}
-          >
-            {/*
-             * Middle layer: idle "breathing" so it reads as tappable. Kept on a
-             * separate element from the button below, otherwise the animation's
-             * transform would override the hover/active scale.
-             */}
-            <div className="h-full w-full motion-safe:animate-[envelope-breathe_6s_ease-in-out_infinite]">
-              <button
-                type="button"
-                onClick={open}
-                aria-label="Open the photo box"
-                className="relative block h-full w-full overflow-hidden shadow-[0_24px_70px_rgba(90,75,55,0.24)] transition-transform duration-500 ease-out hover:scale-[1.015] active:scale-[0.985] focus-visible:ring-4 focus-visible:ring-gold focus-visible:ring-inset motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100"
+          {/* The envelope itself — two leaves hinged on their outer edges. */}
+          <div className="relative mx-auto h-full w-full max-w-[620px] shadow-[0_24px_70px_rgba(90,75,55,0.24)] [perspective:1200px]">
+            <div className="relative h-full w-full [transform-style:preserve-3d]">
+              <span
+                className={`${PANEL} left-0 origin-left ${
+                  opening ? "[transform:rotateY(-110deg)]" : "[transform:rotateY(0deg)]"
+                }`}
               >
-                <Image
-                  src="/envelope.jpg"
-                  alt=""
-                  fill
-                  unoptimized
-                  preload
-                  fetchPriority="high"
-                  className="object-cover"
-                />
-
-                {/* Slow light sweep across the paper. */}
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/35 to-transparent motion-safe:animate-[envelope-shine_9s_ease-in-out_infinite]"
-                />
-
-                <span
-                  className={`pointer-events-none absolute bottom-12 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#d8cbb6]/70 bg-[#fbf8f2]/80 px-4 py-2 text-[10px] font-medium uppercase tracking-[0.3em] text-[#8a7b64] backdrop-blur-sm transition-opacity duration-500 ${
-                    opening ? "opacity-0" : "opacity-100"
-                  }`}
-                >
-                  Tap to open
+                <span className="absolute inset-y-0 left-0 w-[200%] backface-hidden">
+                  <Image
+                    src="/envelope.jpg"
+                    alt=""
+                    fill
+                    unoptimized
+                    preload
+                    fetchPriority="high"
+                    className="object-cover"
+                  />
                 </span>
-              </button>
+              </span>
+
+              <span
+                className={`${PANEL} right-0 origin-right ${
+                  opening ? "[transform:rotateY(110deg)]" : "[transform:rotateY(0deg)]"
+                }`}
+              >
+                <span className="absolute inset-y-0 right-0 w-[200%] backface-hidden">
+                  <Image
+                    src="/envelope.jpg"
+                    alt=""
+                    fill
+                    unoptimized
+                    loading="eager"
+                    className="object-cover"
+                  />
+                </span>
+              </span>
             </div>
+
+            <span
+              className={`pointer-events-none absolute bottom-12 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#d8cbb6]/70 bg-[#fbf8f2]/80 px-4 py-2 text-[10px] font-medium uppercase tracking-[0.3em] text-[#8a7b64] backdrop-blur-sm transition-opacity duration-500 ${
+                opening ? "opacity-0" : "opacity-100"
+              }`}
+            >
+              Tap to open
+            </span>
           </div>
+
+          {/* Whole surface is the tap target. */}
+          <button
+            type="button"
+            onClick={open}
+            aria-label="Open the photo box"
+            className="absolute inset-0 h-full w-full cursor-pointer focus-visible:ring-4 focus-visible:ring-gold focus-visible:ring-inset"
+          />
         </div>
       )}
     </>
