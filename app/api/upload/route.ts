@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { photoSettings } from "@/lib/config";
-import { invalidateListCache, isDriveConfigured, uploadImage } from "@/lib/drive";
+import { isDriveConfigured, uploadImage } from "@/lib/drive";
 
 /**
  * POST /api/upload
@@ -62,7 +62,6 @@ export async function POST(request: Request) {
       height: Number.isFinite(height) ? height : 0,
     });
 
-    invalidateListCache();
     return Response.json({ image });
   } catch (error) {
     const message =

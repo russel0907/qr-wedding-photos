@@ -17,8 +17,7 @@ const DRIVE_UPLOAD_API = "https://www.googleapis.com/upload/drive/v3";
 const FOLDER_NAME = "Wedding Photo Box";
 const FOLDER_MIME = "application/vnd.google-apps.folder";
 
-/** How long the gallery listing is cached in memory. */
-const LIST_CACHE_MS = 10_000;
+
 
 export type GalleryImage = {
   id: string;
@@ -267,26 +266,19 @@ export async function setLike(id: string, liked: boolean): Promise<number> {
   );
   if (!patchRes.ok) throw new Error(`Drive like failed: ${patchRes.status}`);
 
-  invalidateListCache();
   return next;
 }
 
 
 /* ------------------------------------------------------------------ *
- * List — cached in memory for a few seconds to keep API traffic low
+ * List
+ *
+ * Deliberately NOT cached: /api/images and /api/like are separate
+ * serverless functions, so an in-memory cache here can't be invalidated by
+ * a like — which made a freshly-liked photo look un-liked until it expired.
  * ------------------------------------------------------------------ */
 
-let listCache: { images: GalleryImage[]; at: number } | null = null;
-
-export function invalidateListCache(): void {
-  listCache = null;
-}
-
 export async function listImages(): Promise<GalleryImage[]> {
-  if (listCache && Date.now() - listCache.at < LIST_CACHE_MS) {
-    return listCache.images;
-  }
-
   const folderId = await getFolderId();
   const images: GalleryImage[] = [];
   let pageToken: string | undefined;
@@ -321,7 +313,6 @@ export async function listImages(): Promise<GalleryImage[]> {
     pageToken = data.nextPageToken;
   } while (pageToken);
 
-  listCache = { images, at: Date.now() };
   return images;
 }
 
