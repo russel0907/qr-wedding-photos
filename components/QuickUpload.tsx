@@ -209,18 +209,18 @@ export function QuickUpload() {
         }}
       />
 
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+      <div className="mt-6 flex flex-row gap-3">
         <button
           type="button"
           onClick={() => cameraRef.current?.click()}
-          className="rounded-xl bg-gold px-6 py-3.5 text-sm font-semibold text-cream shadow-lg transition-transform hover:scale-[1.02]"
+          className="flex-1 whitespace-nowrap rounded-xl bg-burgundy px-4 py-3.5 text-sm font-semibold text-cream shadow-lg transition-transform hover:scale-[1.02] active:scale-[0.98]"
         >
           Open camera
         </button>
         <button
           type="button"
           onClick={() => fileRef.current?.click()}
-          className="rounded-xl border border-white/40 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20"
+          className="flex-1 whitespace-nowrap rounded-xl border border-white/40 bg-white/10 px-4 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20 active:scale-[0.98]"
         >
           Upload photos
         </button>
