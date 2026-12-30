@@ -95,9 +95,9 @@ export function MusicPlayer() {
         }}
       />
 
-      <div className="fixed right-4 z-40 flex flex-col items-end gap-2">
+      <div className="fixed right-0 top-4 z-40 flex flex-col items-end gap-2">
         {/* Mini player: scrolling title on top, controls underneath. */}
-        <div className="rounded-2xl bg-burgundy/95 px-2 py-2 text-cream shadow-lg backdrop-blur-sm">
+        <div className="rounded-l-2xl bg-burgundy/95 px-2 py-2 text-cream shadow-lg backdrop-blur-sm">
           <button
             type="button"
             onClick={() => setOpen((value) => !value)}
@@ -142,7 +142,7 @@ export function MusicPlayer() {
         </div>
 
         {open && (
-          <div className="w-56 overflow-hidden rounded-2xl border border-gold/20 bg-cream/95 p-2 shadow-xl backdrop-blur-sm">
+          <div className="w-56 overflow-hidden rounded-l-2xl border border-gold/20 bg-cream/95 p-2 shadow-xl backdrop-blur-sm">
             <p className="px-2 pb-1 pt-1 text-[10px] font-medium uppercase tracking-[0.2em] text-muted">
               Playlist
             </p>
