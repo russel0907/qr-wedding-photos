@@ -12,6 +12,15 @@ export const coupleLabel = `${wedding.first} & ${wedding.second}`;
 export const monogram = `${wedding.first.charAt(0)} & ${wedding.second.charAt(0)}`;
 
 /**
+ * Floating playlist. Drop MP3 files into `public/music/` and list them here —
+ * the filenames must match the `src` values.
+ */
+export const playlist = [
+  { title: "Track 1", src: "/music/track-1.mp3" },
+  { title: "Track 2", src: "/music/track-2.mp3" },
+];
+
+/**
  * How guest photos are processed in the browser before upload.
  * Raise `maxDimension` if you want larger files for printing.
  */
