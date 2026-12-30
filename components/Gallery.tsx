@@ -53,7 +53,7 @@ function LightboxImage({ src, alt }: { src: string; alt: string }) {
   const [loaded, setLoaded] = useState(false);
 
   return (
-    <div className="relative flex min-h-0 min-w-0 flex-1 items-center justify-center">
+    <div className="relative flex h-full min-h-0 min-w-0 flex-1 items-center justify-center">
       {!loaded && (
         <span
           role="status"
@@ -67,7 +67,7 @@ function LightboxImage({ src, alt }: { src: string; alt: string }) {
         alt={alt}
         onLoad={() => setLoaded(true)}
         onError={() => setLoaded(true)}
-        className={`h-full w-full rounded-xl object-contain transition-opacity duration-500 ${
+        className={`absolute inset-0 h-full w-full rounded-xl object-contain transition-opacity duration-500 ${
           loaded ? "opacity-100" : "opacity-0"
         }`}
       />
