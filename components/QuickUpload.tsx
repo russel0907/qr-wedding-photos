@@ -228,7 +228,7 @@ export function QuickUpload() {
 
       {sheetOpen && (
         <Portal>
-          <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-4 backdrop-blur-sm sm:items-center">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
             <div className="max-h-[90vh] w-full max-w-sm overflow-y-auto rounded-3xl bg-cream p-6 text-left shadow-2xl">
               <div className="flex items-start justify-between gap-4">
                 <h2 className="font-serif text-2xl text-ink">Add your photos</h2>
@@ -329,7 +329,7 @@ export function QuickUpload() {
                 type="button"
                 disabled={!canUpload}
                 onClick={startUpload}
-                className="mt-5 w-full rounded-full bg-gold px-6 py-3.5 text-sm font-semibold text-cream shadow-sm transition-transform hover:scale-[1.02] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:scale-100"
+                className="mt-5 w-full rounded-full bg-burgundy px-6 py-3.5 text-sm font-semibold text-cream shadow-sm transition-transform hover:scale-[1.02] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:scale-100"
               >
                 {busy
                   ? `Uploading ${progress.done}/${progress.total}`
