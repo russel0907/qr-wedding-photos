@@ -6,6 +6,9 @@ import { playlist } from "@/lib/config";
 
 const ICON = "h-4 w-4";
 
+/** Playback level, 0–1. */
+const VOLUME = 0.4;
+
 function PrevIcon() {
   return (
     <svg viewBox="0 0 24 24" className={ICON} fill="currentColor" aria-hidden="true">
@@ -54,6 +57,8 @@ export function MusicPlayer() {
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
+
+    audio.volume = VOLUME;
 
     if (!playing) {
       audio.pause();
