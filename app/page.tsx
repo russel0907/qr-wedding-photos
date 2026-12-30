@@ -10,8 +10,8 @@ export default function Home() {
 
         <section className="mx-auto w-full max-w-4xl px-4 py-4">
           <Gallery
-            square
-            skeleton="grid grid-cols-3 gap-1.5 sm:gap-2"
+            columns="columns-2 gap-2 sm:gap-3"
+            skeleton="grid grid-cols-2 gap-2 sm:gap-3"
             showSummary={false}
           />
         </section>

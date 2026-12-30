@@ -22,8 +22,6 @@ type GalleryProps = {
   skeleton?: string;
   /** Show the "N photos shared so far" line above the grid. */
   showSummary?: boolean;
-  /** Rigid grid of square tiles instead of masonry columns. */
-  square?: boolean;
 };
 
 /**
@@ -63,7 +61,6 @@ export function Gallery({
   columns = DEFAULT_COLUMNS,
   skeleton = DEFAULT_SKELETON,
   showSummary = true,
-  square = false,
 }: GalleryProps) {
   const [images, setImages] = useState<GalleryImage[] | null>(null);
   const [configured, setConfigured] = useState(true);
@@ -165,12 +162,6 @@ export function Gallery({
     );
   }
 
-  const gridClass = square ? "grid grid-cols-3 gap-1.5 sm:gap-2" : columns;
-  const tileClass = square
-    ? "aspect-square overflow-hidden rounded-xl transition-transform hover:scale-[1.02]"
-    : "mb-3 block w-full break-inside-avoid overflow-hidden rounded-2xl border border-gold/15 bg-white/60 transition-transform hover:scale-[1.01] sm:mb-4";
-  const imageClass = square ? "h-full w-full object-cover" : "w-full object-cover";
-
   return (
     <>
       {showSummary && (
@@ -179,13 +170,13 @@ export function Gallery({
         </p>
       )}
 
-      <div className={gridClass}>
+      <div className={columns}>
         {list.map((image, index) => (
           <button
             key={image.id}
             type="button"
             onClick={() => setActive(index)}
-            className={tileClass}
+            className="mb-2 block w-full break-inside-avoid overflow-hidden rounded-2xl border border-gold/15 bg-white/60 transition-transform hover:scale-[1.01] sm:mb-3"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -193,11 +184,11 @@ export function Gallery({
               alt={image.caption ?? `Photo from ${image.uploader ?? "a guest"}`}
               loading="lazy"
               style={
-                !square && image.width && image.height
+                image.width && image.height
                   ? { aspectRatio: `${image.width} / ${image.height}` }
                   : undefined
               }
-              className={imageClass}
+              className="w-full object-cover"
             />
           </button>
         ))}
