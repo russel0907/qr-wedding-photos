@@ -95,7 +95,7 @@ export function MusicPlayer() {
         }}
       />
 
-      <div className="fixed right-4 top-4 z-40 flex flex-col items-end gap-2">
+      <div className="fixed right-4 z-40 flex flex-col items-end gap-2">
         {/* Mini player: scrolling title on top, controls underneath. */}
         <div className="rounded-2xl bg-burgundy/95 px-2 py-2 text-cream shadow-lg backdrop-blur-sm">
           <button

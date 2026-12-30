@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { GalleryImage } from "@/lib/drive";
 import { Portal } from "@/components/Portal";
 import { timeAgo } from "@/lib/time-ago";
@@ -147,6 +147,8 @@ export function Gallery({
   const [liked, setLiked] = useState<Set<string>>(new Set());
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [albumFilter, setAlbumFilter] = useState<string | null>(null);
+  const [moreAlbums, setMoreAlbums] = useState(false);
+  const albumRowRef = useRef<HTMLDivElement>(null);
 
   const load = useCallback(async () => {
     try {
@@ -284,6 +286,26 @@ export function Gallery({
     }
   }
 
+  // Fade the right edge while there are more album circles to scroll to.
+  useEffect(() => {
+    const row = albumRowRef.current;
+    if (!row) return;
+
+    const update = () => {
+      setMoreAlbums(row.scrollWidth - row.scrollLeft - row.clientWidth > 8);
+    };
+
+    const kickoff = window.setTimeout(update, 0);
+    row.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+
+    return () => {
+      window.clearTimeout(kickoff);
+      row.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [albums.length]);
+
   useEffect(() => {
     if (active === null) return;
 
@@ -355,10 +377,12 @@ export function Gallery({
       )}
 
       {albums.length > 0 && (
-        <div
-          data-reveal="5"
-          className="-mx-1 mb-5 flex gap-4 overflow-x-auto px-1 pb-2"
-        >
+        <div className="relative -mx-1 mb-5">
+          <div
+            ref={albumRowRef}
+            data-reveal="5"
+            className="flex snap-x gap-4 overflow-x-auto px-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
           {albums.map((album) => {
             const isActive = albumFilter === album.name;
             return (
@@ -372,7 +396,7 @@ export function Gallery({
                   setActive(0);
                 }}
                 aria-pressed={isActive}
-                className="flex w-[76px] shrink-0 flex-col items-center gap-1.5"
+                className="flex w-[76px] shrink-0 snap-start flex-col items-center gap-1.5"
               >
                 <span
                   className={`block h-[68px] w-[68px] overflow-hidden rounded-full border-2 transition-transform active:scale-95 ${
@@ -400,6 +424,11 @@ export function Gallery({
               </button>
             );
           })}
+          </div>
+
+          {moreAlbums && (
+            <div className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-cream to-transparent" />
+          )}
         </div>
       )}
 
