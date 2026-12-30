@@ -97,7 +97,7 @@ export function MusicPlayer() {
 
       <div className="fixed right-0 top-4 z-40 flex flex-col items-end gap-2">
         {/* Mini player: scrolling title on top, controls underneath. */}
-        <div className="rounded-l-2xl bg-burgundy/95 px-2 py-2 text-cream shadow-lg backdrop-blur-sm">
+        <div className="rounded-l-2xl bg-transparent px-2 py-2 text-cream backdrop-blur-[2px] [text-shadow:0_1px_3px_rgba(0,0,0,0.55)]">
           <button
             type="button"
             onClick={() => setOpen((value) => !value)}
