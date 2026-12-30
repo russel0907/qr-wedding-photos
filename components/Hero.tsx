@@ -87,8 +87,11 @@ export function Hero() {
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/80 via-black/35 to-black/5" />
 
       <div className="w-full px-6 pb-8 pt-24 text-left">
-        <h1 className="text-4xl font-bold leading-tight tracking-tight text-white sm:text-5xl">
-          {wedding.first} &amp; {wedding.second}
+        <h1 className="font-serif text-5xl leading-[1.03] tracking-tight text-white sm:text-6xl">
+          {/* Groom upright and heavier; bride italic and lighter. */}
+          <span className="font-semibold">{wedding.first}</span>
+          <span className="mx-2 font-light text-white/70">&amp;</span>
+          <span className="font-light italic">{wedding.second}</span>
         </h1>
         <p className="mt-1 font-serif text-2xl italic text-white/90 sm:text-3xl">
           {wedding.dateShort}
