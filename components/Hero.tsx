@@ -59,7 +59,7 @@ export function Hero() {
       : undefined;
 
   return (
-    <section className="relative isolate flex min-h-[56vh] w-full flex-col justify-end overflow-hidden">
+    <section className="relative isolate flex min-h-[44vh] w-full flex-col justify-end overflow-hidden">
       {cover ? (
         <div data-reveal="0" className="absolute inset-0 -z-20">
           {previous && (
@@ -92,7 +92,7 @@ export function Hero() {
         className="absolute inset-0 -z-10 bg-gradient-to-t from-black/80 via-black/35 to-black/5"
       />
 
-      <div className="w-full px-6 pb-8 pt-16 text-left">
+      <div className="w-full px-6 pb-8 pt-12 text-left">
         <h1
           data-reveal="1"
           className="font-serif text-5xl leading-[1.03] tracking-tight text-white sm:text-6xl"
