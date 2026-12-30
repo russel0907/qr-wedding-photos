@@ -59,11 +59,17 @@ function LightboxImage({ src, alt }: { src: string; alt: string }) {
   );
 }
 
-function HeartIcon({ filled }: { filled: boolean }) {
+function HeartIcon({
+  filled,
+  className = "h-3.5 w-3.5",
+}: {
+  filled: boolean;
+  className?: string;
+}) {
   return (
     <svg
       viewBox="0 0 24 24"
-      className="h-3.5 w-3.5"
+      className={className}
       fill={filled ? "currentColor" : "none"}
       stroke="currentColor"
       strokeWidth="1.8"
@@ -76,11 +82,15 @@ function HeartIcon({ filled }: { filled: boolean }) {
   );
 }
 
-function DownloadIcon() {
+function DownloadIcon({
+  className = "h-3.5 w-3.5",
+}: {
+  className?: string;
+}) {
   return (
     <svg
       viewBox="0 0 24 24"
-      className="h-3.5 w-3.5"
+      className={className}
       fill="none"
       stroke="currentColor"
       strokeWidth="1.8"
@@ -95,11 +105,11 @@ function DownloadIcon() {
   );
 }
 
-function ShareIcon() {
+function ShareIcon({ className = "h-3.5 w-3.5" }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 24 24"
-      className="h-3.5 w-3.5"
+      className={className}
       fill="none"
       stroke="currentColor"
       strokeWidth="1.8"
@@ -447,18 +457,60 @@ export function Gallery({
               </button>
             </div>
 
-            {(current.caption || current.uploader) && (
-              <div className="px-6 pb-6 text-center text-cream">
-                {current.caption && (
-                  <p className="font-serif text-lg">{current.caption}</p>
-                )}
-                {current.uploader && (
-                  <p className="mt-1 text-xs uppercase tracking-[0.18em] text-cream/60">
-                    {current.uploader}
-                  </p>
-                )}
+            <div className="px-6 pb-6 text-center text-cream">
+              {current.caption && (
+                <p className="font-serif text-lg">{current.caption}</p>
+              )}
+              {current.uploader && (
+                <p className="mt-1 text-xs uppercase tracking-[0.18em] text-cream/60">
+                  {current.uploader}
+                </p>
+              )}
+
+              <p className="mt-3 text-[11px] text-cream/45">
+                {timeAgo(current.createdAt)}
+              </p>
+
+              <div className="mt-4 flex items-center justify-center gap-6">
+                <button
+                  type="button"
+                  onClick={() => toggleLike(current)}
+                  aria-pressed={liked.has(current.id)}
+                  aria-label={
+                    liked.has(current.id) ? "Unlike photo" : "Like photo"
+                  }
+                  className="flex items-center gap-2 text-cream transition-transform active:scale-90"
+                >
+                  <HeartIcon
+                    filled={liked.has(current.id)}
+                    className="h-5 w-5"
+                  />
+                  {current.likes > 0 && (
+                    <span className="text-sm font-semibold leading-none">
+                      {current.likes}
+                    </span>
+                  )}
+                </button>
+
+                <a
+                  href={`/api/image/${current.id}`}
+                  download={current.name}
+                  aria-label="Download photo"
+                  className="text-cream transition-transform active:scale-90"
+                >
+                  <DownloadIcon className="h-5 w-5" />
+                </a>
+
+                <button
+                  type="button"
+                  onClick={() => sharePhoto(current)}
+                  aria-label="Share photo"
+                  className="text-cream transition-transform active:scale-90"
+                >
+                  <ShareIcon className="h-5 w-5" />
+                </button>
               </div>
-            )}
+            </div>
           </div>
         </Portal>
       )}
